@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASAS Fisika XII</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, belajar: tenang, jelas, cepat di HP
+   IDEA lembar jawaban ujian + papan rangkaian listrik: biru tinta, tembaga sebagai penanda
+   PICTURE kartu soal itu sendiri, besar dan bersih, dengan grid nomor seperti LJK
+   COLOUR putih / biru tua #1b3aa8 dominan, tembaga #d9682b aksen, hijau benar, merah salah
+   TYPE Archivo 800 judul + Inter teks
+   LAYOUT satu kolom 680px; bar timer menempel di atas, navigasi menempel di bawah */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141824,#e8ebf4);--mut:light-dark(#5b6275,#9aa3b8);--card:light-dark(#f4f6fb,#171c2d);--line:light-dark(#dde2ee,#2a3149);--pri:light-dark(#1b3aa8,#7d9bff);--pri-ink:light-dark(#ffffff,#0e1220);--acc:light-dark(#d9682b,#ff9a5c);--ok:light-dark(#1d7a46,#5fd394);--ok-bg:light-dark(#e4f5ea,#143322);--bad:light-dark(#b42b2b,#ff7b7b);--bad-bg:light-dark(#fbe7e7,#3a1a1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+header.top{background:var(--pri);color:var(--pri-ink)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.brand{font:800 18px/1.1 Archivo,sans-serif;letter-spacing:-.01em}
+.brand small{display:block;font:500 13px Inter,sans-serif;opacity:.85}
+.tbtn{border:1px solid color-mix(in srgb,var(--pri-ink) 45%,transparent);background:transparent;color:var(--pri-ink);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px}
+h1{font:800 clamp(28px,7vw,40px)/1.08 Archivo,sans-serif;letter-spacing:-.02em;margin:24px 0 8px;text-wrap:balance}
+h2{font:800 22px/1.2 Archivo,sans-serif;margin:28px 0 10px}
+.mut{color:var(--mut)}
+.lbl{font-weight:600;font-size:14px;margin:18px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--pri);background:var(--pri);color:var(--pri-ink);font-weight:600}
+.btn.ghost{background:transparent;color:var(--pri)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 26px/1.1 Archivo,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:10px 14px;border-radius:0 10px 10px 0;font-size:14px;margin:14px 0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist{list-style:none;padding:0;margin:0}
+.hist b{font-size:16px}
+/* ujian */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px}
+.timer{font:800 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--bad)}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.qhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 10px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.chip.lv{border-color:var(--acc);color:var(--acc)}
+.qno{font:800 20px Archivo,sans-serif;margin-right:4px}
+.qtext{font-size:17px;line-height:1.65}
+.qtext p{margin:0 0 10px}
+.fig{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow-x:auto}
+.fig svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink)}
+.fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt[aria-checked=true]{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,var(--bg))}
+.opt[aria-checked=true] .k{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.opt .og svg{display:block;width:96px;height:auto;color:var(--ink);margin-bottom:4px}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.bad .k{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0}
+.grid button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-variant-numeric:tabular-nums}
+.grid button.done{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.grid button.cur{outline:3px solid var(--acc);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--line)}
+.legend i.d{background:var(--pri);border-color:var(--pri)}
+.sheet{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:680px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .row{display:flex;gap:8px;margin-top:14px}
+.sheet .row .btn{flex:1}
+/* hasil */
+.score{display:flex;align-items:center;gap:18px;margin:10px 0}
+.ring{flex:none;width:120px;height:120px}
+.big{font:800 clamp(44px,13vw,64px)/1 Archivo,sans-serif}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;font-size:14px}
+.meter{grid-column:1/-1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pri)}
+.acts{display:grid;gap:10px;margin:20px 0}
+/* tinjau */
+.rv{border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.kos{background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.bahas{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:10px}
+.bahas ol{margin:6px 0 0;padding-left:22px}
+.bahas li{margin:4px 0}
+footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 28px;font-size:13px;color:var(--mut)}
+@media(min-width:560px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">ASAS Fisika<small>Latihan Asesmen Akhir Semester</small></div><button class="tbtn" id="themeBtn" type="button" aria-label="Ganti mode terang/gelap">Mode gelap</button></div></header>
+<main id="app"><div class="wrap"><p>Memuat soal…</p></div></main>
+<div id="sheet"></div>
+
+<!-- ===================== DATA SOAL (terpisah dari tampilan) =====================
+Tambah paket baru: salin satu objek di BANK.paket, ganti kelas/semester/materi/soal.
+Field soal: m = id materi kisi-kisi, lv = tingkat kesulitan, t = teks (HTML),
+fig = gambar SVG (opsional), o = opsi, k = indeks kunci (0 = A), p = langkah pembahasan. -->
+<script>
+const G=(d,y,x)=>`<svg viewBox="0 0 96 66" aria-hidden="true"><path d="M10 4V58H92" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="14" y="12" font-size="11" fill="currentColor">${y}</text><text x="84" y="66" font-size="11" fill="currentColor">${x}</text></svg>`;
+const GR={naik:'M10 58L80 12',naikCekung:'M14 56Q62 54 80 10',datar:'M10 26H86',turunHip:'M17 8Q22 52 86 54',turunCembung:'M10 14Q60 14 76 58',naikCembung:'M10 58Q16 14 86 12'};
+const FIG={
+jembatan:`<svg viewBox="0 0 320 200" role="img" aria-label="Rangkaian jembatan kawat"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="40" y="110" width="240" height="10"/><path d="M40 110L160 30L280 110M160 30V62M152 86L136 108M40 120V170H152M168 170H280V120"/><path d="M152 158V182M162 162V178" stroke-width="2.4"/></g><g fill="var(--bg)" stroke="currentColor" stroke-width="1.6"><rect x="82" y="64" width="36" height="12" transform="rotate(-33.7 100 70)"/><rect x="202" y="64" width="36" height="12" transform="rotate(33.7 220 70)"/><circle cx="160" cy="75" r="13"/></g><path d="M136 108l-1-9 7 5z" fill="currentColor"/><g fill="currentColor" font-size="14"><text x="154" y="80">G</text><text x="62" y="58">Rₓ</text><text x="228" y="58">R = 12 Ω</text><text x="22" y="120">A</text><text x="288" y="120">B</text><text x="80" y="140">ℓ₁</text><text x="200" y="140">ℓ₂</text><text x="152" y="197">E</text></g><path d="M40 130V136M136 124V136M280 130V136M40 133H280" stroke="currentColor" stroke-dasharray="3 3"/></svg>`,
+muatan:`<svg viewBox="0 0 320 100" role="img" aria-label="Tiga muatan segaris"><path d="M20 45H300" stroke="currentColor" stroke-width="1.4"/><g stroke="currentColor" stroke-width="1.6" fill="var(--bg)"><circle cx="50" cy="45" r="13"/><circle cx="130" cy="45" r="13"/><circle cx="270" cy="45" r="13"/></g><g fill="currentColor" font-size="16" text-anchor="middle"><text x="50" y="51">+</text><text x="130" y="51">−</text><text x="270" y="51">+</text></g><g fill="currentColor" font-size="13" text-anchor="middle"><text x="50" y="22">q′</text><text x="130" y="22">q₁ = −1 μC</text><text x="270" y="22">q₂ = +16 μC</text><text x="90" y="92">1 cm</text><text x="200" y="92">x</text></g><path d="M50 72V80M130 72V80M270 72V80M50 76H270" stroke="currentColor" stroke-dasharray="3 3"/></svg>`,
+keping:`<svg viewBox="0 0 300 130" role="img" aria-label="Elektron di antara dua keping"><rect x="60" y="20" width="190" height="10" fill="currentColor"/><rect x="60" y="100" width="190" height="10" fill="currentColor"/><g fill="currentColor" font-size="18"><text x="262" y="32">+</text><text x="262" y="112">−</text></g><circle cx="155" cy="65" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><text x="155" y="70" font-size="16" text-anchor="middle" fill="currentColor">−</text><path d="M38 30V100M32 38L38 30L44 38M32 92L38 100L44 92" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="2" y="70" font-size="12" fill="currentColor">0,5 cm</text></svg>`,
+duaKawat:`<svg viewBox="0 0 300 170" role="img" aria-label="Dua kawat sejajar dan titik P"><g stroke="currentColor" stroke-width="2"><path d="M60 22V140M140 22V140"/></g><g fill="currentColor"><path d="M60 14L53 28H67Z"/><path d="M140 148L133 134H147Z"/><circle cx="220" cy="80" r="4"/></g><g fill="currentColor" font-size="13"><text x="68" y="34">i₁ = 1 A</text><text x="148" y="34">i₂ = 2 A</text><text x="228" y="76">P</text><text x="88" y="166">2 cm</text><text x="168" y="166">2 cm</text></g><path d="M60 146V156M140 146V156M220 90V156M60 152H220" stroke="currentColor" stroke-dasharray="3 3"/></svg>`,
+cincin:`<svg viewBox="0 0 320 160" role="img" aria-label="Kawat melingkar dan titik P pada sumbu"><ellipse cx="70" cy="80" rx="18" ry="56" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M70 80H270" stroke="currentColor" stroke-dasharray="4 4"/><path d="M70 80V24" stroke="currentColor" stroke-width="1.2"/><path d="M70 24L270 80" stroke="currentColor" stroke-dasharray="2 4"/><circle cx="270" cy="80" r="4" fill="currentColor"/><path d="M52 92l-1-10 7 6z" fill="currentColor"/><g fill="currentColor" font-size="13"><text x="278" y="84">P</text><text x="76" y="52">a = 8 cm</text><text x="150" y="98">x = 6 cm</text><text x="10" y="154">i = 10 A</text></g></svg>`,
+rlc:`<svg viewBox="0 0 300 160" role="img" aria-label="Rangkaian RLC seri dengan sumber AC"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M30 40H60L65 30L75 50L85 30L95 50L100 40H125"/><path d="M125 40c0-14 12-14 12 0c0-14 12-14 12 0c0-14 12-14 12 0c0-14 12-14 12 0H210M216 40H270V126H164M136 126H30V40"/><path d="M210 26V54M216 26V54" stroke-width="2.4"/><circle cx="150" cy="126" r="14"/><path d="M141 126c3-8 6-8 9 0s6 8 9 0"/></g><g fill="currentColor" font-size="14" text-anchor="middle"><text x="80" y="20">R</text><text x="150" y="20">L</text><text x="213" y="20">C</text><text x="150" y="156">Vₘ</text></g></svg>`
+};
+const BANK={paket:[{
+ kelas:'XII',semester:'Ganjil (Semester 1)',kode:'xii-ganjil',
+ judul:'ASAS Fisika Kelas XII Semester Ganjil',durasi:90,
+ sumber:'Buku Siswa Aktif dan Kreatif Belajar Fisika 3 untuk SMA/MA Kelas XII',
+ materi:[{id:'b1',nama:'Rangkaian Arus Searah'},{id:'b2',nama:'Listrik Statis'},{id:'b3',nama:'Medan Magnetik'},{id:'b4',nama:'Induksi Elektromagnetik'},{id:'b5',nama:'Rangkaian Arus Bolak-Balik'}],
+ soal:[
+{m:'b1',lv:'Mudah',t:'Dalam seutas kawat mengalir muatan listrik sebesar 6 μC setiap detik. Kuat arus listrik rata-rata yang melalui penampang kawat adalah ....',o:['6 μA','10 μA','60 μA','100 μA','600 μA'],k:0,p:['Kuat arus: I = Q/t.','I = 6 μC / 1 s = 6 μA.']},
+{m:'b1',lv:'Sedang',t:'Dalam waktu satu jam terjadi perpindahan elektron sebanyak 9 × 10<sup>20</sup> elektron melalui suatu penampang kawat. Jika muatan 1 elektron = −1,6 × 10<sup>−19</sup> C, besar kuat arus rata-rata yang melalui penampang kawat tersebut adalah ....',o:['4 mA','8 mA','16 mA','20 mA','40 mA'],k:4,p:['Muatan total: Q = n·e = 9 × 10<sup>20</sup> × 1,6 × 10<sup>−19</sup> = 144 C.','Waktu: t = 1 jam = 3.600 s.','I = Q/t = 144/3.600 = 0,04 A = 40 mA.']},
+{m:'b1',lv:'Sedang',t:'Seutas kawat memiliki panjang ℓ dan diameter d. Setelah dialiri arus listrik 10 mA, beda potensial antara kedua ujungnya 0,4 V. Jika kawat diganti dengan kawat lain dari bahan yang sama dan panjang yang sama, tetapi diameternya 2d, lalu dialiri arus yang sama, beda potensialnya menjadi ....',o:['0,1 V','0,2 V','0,4 V','0,8 V','1,4 V'],k:0,p:['R = ρℓ/A dengan A = ¼πd<sup>2</sup>, jadi R ∝ 1/d<sup>2</sup>.','Diameter 2d → luas 4 kali → R<sub>2</sub> = ¼R<sub>1</sub>.','Arus sama, V = IR → V<sub>2</sub> = ¼ × 0,4 V = 0,1 V.']},
+{m:'b1',lv:'Sedang',t:'Untuk mengukur hambatan R<sub>x</sub> digunakan jembatan kawat seperti gambar. Panjang kawat hambatan AB = 25 cm. Ketika galvanometer G menunjukkan angka nol, ℓ<sub>1</sub> = 10 cm. Nilai hambatan R<sub>x</sub> adalah ....',fig:'jembatan',cap:'Kawat AB dihubungkan baterai E. R<sub>x</sub> tersambung ke A, R = 12 Ω tersambung ke B. Galvanometer G menghubungkan titik temu kedua hambatan dengan titik geser pada AB.',o:['8 Ω','10 Ω','15 Ω','18 Ω','24 Ω'],k:0,p:['ℓ<sub>2</sub> = 25 − 10 = 15 cm.','Jembatan setimbang: R<sub>x</sub>/R = ℓ<sub>1</sub>/ℓ<sub>2</sub>.','R<sub>x</sub> = 12 × 10/15 = 8 Ω.']},
+{m:'b1',lv:'Mudah',t:'Suatu sumber tegangan dengan hambatan dalam nol mempunyai GGL ε = 120 volt dan dihubungkan secara seri dengan tiga buah hambatan: R<sub>1</sub> = 2 Ω, R<sub>2</sub> = 4 Ω, dan R<sub>3</sub> = 6 Ω. Beda potensial di ujung-ujung hambatan R<sub>2</sub> adalah ....',o:['20 volt','40 volt','60 volt','80 volt','100 volt'],k:1,p:['R<sub>total</sub> = 2 + 4 + 6 = 12 Ω.','I = ε/R<sub>total</sub> = 120/12 = 10 A.','V<sub>2</sub> = I·R<sub>2</sub> = 10 × 4 = 40 V.']},
+{m:'b1',lv:'Sedang',t:'Tiga buah resistor memiliki hambatan 1 Ω, 3 Ω, dan 6 Ω, dirangkaikan secara paralel. Kedua ujungnya dihubungkan dengan sebuah baterai 6 volt dengan hambatan dalam 1 Ω. Besar tegangan jepit antara kedua ujung baterai adalah ....',o:['1,5 volt','2,0 volt','2,4 volt','3,0 volt','4,5 volt'],k:2,p:['1/R<sub>p</sub> = 1/1 + 1/3 + 1/6 = 3/2 → R<sub>p</sub> = ⅔ Ω.','I = ε/(R<sub>p</sub> + r) = 6/(⅔ + 1) = 3,6 A.','Tegangan jepit: V = I·R<sub>p</sub> = 3,6 × ⅔ = 2,4 V.']},
+{m:'b1',lv:'Sedang',t:'Sebuah lampu senter menggunakan tiga baterai masing-masing 1,5 V; 0,5 Ω yang disusun seri. Lampu senter tersebut menggunakan sebuah lampu pijar berhambatan 21 Ω. Beda potensial pada lampu pijar tersebut adalah ....',o:['1,4 V','2,0 V','3,6 V','4,2 V','4,5 V'],k:3,p:['Seri: ε<sub>total</sub> = 3 × 1,5 = 4,5 V; r<sub>total</sub> = 3 × 0,5 = 1,5 Ω.','I = 4,5/(21 + 1,5) = 0,2 A.','V<sub>lampu</sub> = 0,2 × 21 = 4,2 V.']},
+{m:'b1',lv:'Sulit',t:'Tiga buah hambatan 3 Ω, 2 Ω, dan 6 Ω disusun paralel kemudian dipasang pada sumber tegangan, ternyata arus yang keluar dari elemen adalah 3 A. Jika ketiganya disusun seri dan dipasang pada elemen yang sama, arus yang keluar adalah 0,5 A. GGL elemen dan hambatan dalam elemen adalah ....',o:['4 volt; 1 Ω','6 volt; 1 Ω','3,6 volt; 0,4 Ω','1,5 volt; 1,5 Ω','8 volt; 1,5 Ω'],k:1,p:['Paralel: 1/R<sub>p</sub> = 1/3 + 1/2 + 1/6 = 1 → R<sub>p</sub> = 1 Ω. Seri: R<sub>s</sub> = 11 Ω.','ε = 3(1 + r) dan ε = 0,5(11 + r).','3 + 3r = 5,5 + 0,5r → 2,5r = 2,5 → r = 1 Ω.','ε = 3(1 + 1) = 6 V.']},
+{m:'b2',lv:'Mudah',t:'Dua buah muatan berjarak r satu sama lain, tarik-menarik dengan gaya F. Jika jarak antara muatan dijadikan dua kali semula di dalam medium yang sama, gaya tarik-menariknya akan menjadi ... semula.',o:['400%','200%','50%','25%','12,5%'],k:3,p:['F = kq<sub>1</sub>q<sub>2</sub>/r<sup>2</sup>, jadi F ∝ 1/r<sup>2</sup>.','r → 2r: F′ = F/2<sup>2</sup> = ¼F = 25% semula.']},
+{m:'b2',lv:'Mudah',t:'Grafik yang menunjukkan hubungan gaya Coulomb (F) antara dua muatan titik terhadap jarak (r) adalah ....',cap:'Setiap pilihan berupa grafik dengan sumbu tegak F dan sumbu mendatar r.',o:[['naik','Garis lurus naik (F sebanding r)'],['naikCekung','Melengkung naik makin curam'],['datar','Garis mendatar (F tetap)'],['turunHip','Melengkung turun, makin landai mendekati sumbu r'],['turunCembung','Melengkung turun makin curam']].map(([g,s])=>`<span class="og">${G(GR[g],'F','r')}</span>${s}`),k:3,p:['F = kq<sub>1</sub>q<sub>2</sub>/r<sup>2</sup>: F berbanding terbalik dengan kuadrat jarak.','Ketika r kecil F sangat besar, dan F mengecil makin landai saat r bertambah, mendekati nol tanpa memotong sumbu r.','Bentuk itu ada pada grafik D.']},
+{m:'b2',lv:'Sulit',t:'Suatu segitiga sama sisi yang panjang sisinya 30 cm berada di udara. Di titik-titik sudut A, B, dan C berturut-turut terdapat muatan listrik −2 μC, +2 μC, dan +3 μC. Besar gaya Coulomb pada muatan di titik C adalah ....',o:['0,6 N','0,7 N','0,8 N','0,9 N','1,0 N'],k:0,p:['F<sub>AC</sub> = 9 × 10<sup>9</sup> × 2 × 10<sup>−6</sup> × 3 × 10<sup>−6</sup> / 0,3<sup>2</sup> = 0,6 N (tarik, menuju A).','F<sub>BC</sub> = 0,6 N juga (tolak, menjauhi B).','Arah menuju A dan arah menjauhi B membentuk sudut 120°.','F = √(0,6<sup>2</sup> + 0,6<sup>2</sup> + 2·0,6·0,6·cos 120°) = √0,36 = 0,6 N.']},
+{m:'b2',lv:'Sedang',t:'Dua buah benda bermuatan listrik masing-masing +q<sub>1</sub> dan +q<sub>2</sub> berjarak 6 cm satu sama lain. Jika kuat medan listrik di suatu titik yang berjarak 2 cm dari q<sub>1</sub> (di antara kedua muatan) sama dengan nol, perbandingan antara q<sub>1</sub> dan q<sub>2</sub> adalah ....',o:['1 : 2','1 : 3','1 : 4','1 : 6','2 : 3'],k:2,p:['Titik berjarak 2 cm dari q<sub>1</sub> dan 4 cm dari q<sub>2</sub>.','E<sub>1</sub> = E<sub>2</sub> → kq<sub>1</sub>/2<sup>2</sup> = kq<sub>2</sub>/4<sup>2</sup>.','q<sub>1</sub>/q<sub>2</sub> = 4/16 = 1 : 4.']},
+{m:'b2',lv:'Sulit',t:'Dua muatan q<sub>1</sub> = −1 μC dan q<sub>2</sub> = +16 μC terpisah pada jarak x seperti gambar. Sebuah muatan uji q′ = +10<sup>−2</sup> μC ditempatkan pada jarak 1 cm dari muatan pertama, dan ternyata muatan uji tersebut tetap diam. Nilai x adalah ....',fig:'muatan',cap:'Dari kiri ke kanan: q′ (+), lalu q<sub>1</sub> (−) sejauh 1 cm, lalu q<sub>2</sub> (+) sejauh x dari q<sub>1</sub>.',o:['1 cm','2 cm','3 cm','4 cm','5 cm'],k:2,p:['q′ diam → gaya dari q<sub>1</sub> (tarik ke kanan) sama besar dengan gaya dari q<sub>2</sub> (tolak ke kiri).','k·1/1<sup>2</sup> = k·16/(1 + x)<sup>2</sup> → (1 + x)<sup>2</sup> = 16.','1 + x = 4 → x = 3 cm.']},
+{m:'b2',lv:'Sedang',t:'Dua keping sejajar berjarak 0,5 cm, keping atas bermuatan positif dan keping bawah negatif, seperti gambar. Jika beda potensial kedua keping 10<sup>4</sup> V, besar dan arah gaya Coulomb pada elektron yang berada di antara kedua keping adalah ....',fig:'keping',cap:'Keping atas (+), keping bawah (−), elektron berada di tengah.',o:['0,8 × 10<sup>−7</sup> N, ke atas','0,8 × 10<sup>−7</sup> N, ke bawah','3,2 × 10<sup>−13</sup> N, ke atas','3,2 × 10<sup>−13</sup> N, ke bawah','12,5 × 10<sup>24</sup> N, ke atas'],k:2,p:['E = V/d = 10<sup>4</sup> / (5 × 10<sup>−3</sup>) = 2 × 10<sup>6</sup> N/C.','F = qE = 1,6 × 10<sup>−19</sup> × 2 × 10<sup>6</sup> = 3,2 × 10<sup>−13</sup> N.','Elektron bermuatan negatif, tertarik ke keping positif → ke atas.']},
+{m:'b2',lv:'Sedang',t:'Sebuah bola berjari-jari 20 cm memiliki muatan +100 μC. Potensial listrik sebuah titik yang berjarak 30 cm dari permukaan bola tersebut adalah ....',o:['1,8 V','1,8 kV','1,8 MV','1,8 GV','1,8 TV'],k:2,p:['Jarak dari pusat: r = 20 + 30 = 50 cm = 0,5 m.','V = kq/r = 9 × 10<sup>9</sup> × 10<sup>−4</sup> / 0,5 = 1,8 × 10<sup>6</sup> V = 1,8 MV.']},
+{m:'b2',lv:'Sedang',t:'Tiga kapasitor masing-masing C<sub>1</sub> = 6 μF, C<sub>2</sub> = 4 μF, dan C<sub>3</sub> = 8 μF. Kapasitor C<sub>2</sub> dan C<sub>3</sub> disusun paralel, kemudian dipasang seri dengan C<sub>1</sub>. Susunan ini dihubungkan dengan sumber tegangan 12 V. Besarnya muatan yang tersimpan dalam kapasitor C<sub>1</sub> adalah ....',o:['24 μC','36 μC','48 μC','64 μC','72 μC'],k:2,p:['C<sub>p</sub> = 4 + 8 = 12 μF.','Seri dengan C<sub>1</sub>: C<sub>total</sub> = (6 × 12)/(6 + 12) = 4 μF.','Q = C<sub>total</sub>·V = 4 × 12 = 48 μC. Pada susunan seri, muatan C<sub>1</sub> = Q<sub>total</sub> = 48 μC.']},
+{m:'b3',lv:'Sedang',t:'Dua kawat lurus sejajar masing-masing berarus i<sub>1</sub> = 3 A dan i<sub>2</sub> = 12 A dengan arah arus sama. Jarak antara kedua kawat 30 cm. Letak sebuah titik di antara kedua kawat yang memiliki induksi magnetik nol (diukur dari kawat pertama) adalah ....',o:['6 cm','8 cm','9 cm','12 cm','24 cm'],k:0,p:['B<sub>1</sub> = B<sub>2</sub> → i<sub>1</sub>/x = i<sub>2</sub>/(30 − x).','3(30 − x) = 12x → 90 = 15x → x = 6 cm.']},
+{m:'b3',lv:'Mudah',t:'Kawat lurus dialiri arus i sehingga menghasilkan induksi magnetik B di sekitarnya. Grafik hubungan antara B terhadap jarak a dari kawat untuk harga i yang konstan adalah ....',cap:'Setiap pilihan berupa grafik dengan sumbu tegak B dan sumbu mendatar a.',o:[['naik','Garis lurus naik (B sebanding a)'],['naikCekung','Melengkung naik makin curam'],['turunHip','Melengkung turun, makin landai mendekati sumbu a'],['naikCembung','Melengkung naik, makin landai'],['datar','Garis mendatar (B tetap)']].map(([g,s])=>`<span class="og">${G(GR[g],'B','a')}</span>${s}`),k:2,p:['B = μ<sub>0</sub>i/(2πa): B berbanding terbalik dengan a.','Grafik B terhadap a berbentuk hiperbola yang turun dan makin landai, yaitu grafik C.']},
+{m:'b3',lv:'Sulit',t:'Dua kawat tegak berjarak 2 cm mengalirkan arus i<sub>1</sub> = 1 A (ke atas) dan i<sub>2</sub> = 2 A (ke bawah), seperti gambar. Titik P berjarak 4 cm dari kawat pertama dan 2 cm dari kawat kedua. Besar dan arah induksi magnetik di titik P adalah ....',fig:'duaKawat',cap:'Kawat 1 di kiri (arus ke atas), kawat 2 di tengah (arus ke bawah), titik P di kanan kawat 2.',o:['0,5 × 10<sup>−5</sup> T, masuk bidang','0,5 × 10<sup>−5</sup> T, keluar bidang','1,0 × 10<sup>−5</sup> T, masuk bidang','1,5 × 10<sup>−5</sup> T, keluar bidang','1,5 × 10<sup>−5</sup> T, masuk bidang'],k:3,p:['B<sub>1</sub> = μ<sub>0</sub>i<sub>1</sub>/(2πa<sub>1</sub>) = 2 × 10<sup>−7</sup> × 1/0,04 = 0,5 × 10<sup>−5</sup> T, arah masuk bidang (arus ke atas, titik di kanan).','B<sub>2</sub> = 2 × 10<sup>−7</sup> × 2/0,02 = 2 × 10<sup>−5</sup> T, arah keluar bidang (arus ke bawah, titik di kanan).','B<sub>P</sub> = 2 × 10<sup>−5</sup> − 0,5 × 10<sup>−5</sup> = 1,5 × 10<sup>−5</sup> T, keluar bidang.']},
+{m:'b3',lv:'Sulit',t:'Sebuah kawat melingkar berjari-jari a = 8 cm dialiri arus i = 10 A. Titik P terletak pada sumbu lingkaran sejauh x = 6 cm dari pusat, seperti gambar. Besarnya induksi magnetik di titik P adalah ....',fig:'cincin',cap:'Titik P berada pada garis sumbu yang tegak lurus bidang lingkaran dan melalui pusatnya.',o:['1,28π × 10<sup>−7</sup> T','6,40π × 10<sup>−7</sup> T','1,28π × 10<sup>−6</sup> T','6,40π × 10<sup>−6</sup> T','1,28π × 10<sup>−5</sup> T'],k:4,p:['Jarak P ke kawat: r = √(6<sup>2</sup> + 8<sup>2</sup>) = 10 cm = 0,1 m.','B = μ<sub>0</sub>i·a<sup>2</sup>/(2r<sup>3</sup>) = 4π × 10<sup>−7</sup> × 10 × 0,0064 / (2 × 0,001).','B = 1,28π × 10<sup>−5</sup> T.']},
+{m:'b3',lv:'Mudah',t:'Sebuah toroida memiliki jari-jari lingkaran efektif 10 cm dan 400 lilitan. Jika dialiri arus listrik sebesar 5 A, induksi magnetik pada sumbu toroida adalah ....',o:['0,5 mT','1,0 mT','2,0 mT','2,5 mT','4,0 mT'],k:4,p:['B = μ<sub>0</sub>Ni/(2πr).','B = 4π × 10<sup>−7</sup> × 400 × 5 / (2π × 0,1) = 4 × 10<sup>−3</sup> T = 4 mT.']},
+{m:'b3',lv:'Mudah',t:'Sebuah partikel bermuatan 50 μC bergerak dengan kelajuan 2 × 10<sup>5</sup> m/s memasuki medan magnet homogen 0,5 T. Jika arah kecepatan dan induksi magnetik membentuk sudut 53° (sin 53° = 0,8), gaya magnet yang dialami partikel tersebut sebesar ....',o:['2 N','3 N','4 N','5 N','8 N'],k:2,p:['F = qvB sin θ.','F = 50 × 10<sup>−6</sup> × 2 × 10<sup>5</sup> × 0,5 × 0,8 = 4 N.']},
+{m:'b3',lv:'Sedang',t:'Sebuah kumparan persegi panjang berukuran 20 cm × 10 cm terdiri atas 500 lilitan, berada dalam induksi magnetik 10 mT, dan dialiri arus 4 A. Jika kumparan dapat berputar pada sumbunya, besar momen gaya maksimum yang bekerja pada kumparan adalah ....',o:['0,2 N.m','0,4 N.m','0,8 N.m','2,0 N.m','4,0 N.m'],k:1,p:['A = 0,2 × 0,1 = 0,02 m<sup>2</sup>.','τ<sub>maks</sub> = NBIA = 500 × 0,01 × 4 × 0,02 = 0,4 N.m.']},
+{m:'b3',lv:'Sedang',t:'Sebatang penghantar dialiri arus listrik ke arah utara di dalam medan magnet yang arahnya ke timur. Penghantar tersebut akan mengalami gaya Lorentz ke arah ....',o:['barat','selatan','timur','atas','bawah'],k:4,p:['Kaidah tangan kanan: ibu jari = arus (utara), empat jari = medan (timur).','Telapak tangan (arah gaya) menghadap ke bawah.','Gaya Lorentz ke bawah.']},
+{m:'b4',lv:'Sulit',t:'Apabila sepotong kawat horizontal digerakkan ke barat memotong tegak lurus medan magnet homogen yang arahnya ke bawah, maka pada awal gerakan dalam kawat timbul arus induksi dengan arah ....',o:['ke utara','ke selatan','ke timur','ke barat','ke atas'],k:1,p:['Muatan positif di kawat ikut bergerak ke barat dalam medan ke bawah.','Gaya F = qv × B: kecepatan barat × medan bawah menghasilkan arah selatan (kaidah tangan kanan).','Muatan terdorong ke selatan, jadi arus induksi ke selatan.']},
+{m:'b4',lv:'Mudah',t:'Kuat arus listrik dalam suatu rangkaian tiba-tiba turun dari 10 A menjadi 2 A dalam waktu 0,1 detik. Selama peristiwa itu timbul GGL induksi sebesar 32 V. Induktansi rangkaian adalah ....',o:['0,32 H','0,40 H','2,5 H','32 H','40 H'],k:1,p:['ε = L·ΔI/Δt (besarnya).','32 = L × (10 − 2)/0,1 = 80L.','L = 0,4 H.']},
+{m:'b4',lv:'Sulit',t:'Suatu kumparan dengan induktansi 0,25 H dialiri arus yang berubah terhadap waktu menurut persamaan i = 8 − 6t<sup>2</sup> (satuan SI). GGL induksi diri sebesar 12 volt timbul pada saat t sama dengan ....',o:['1 detik','2 detik','3 detik','4 detik','5 detik'],k:3,p:['di/dt = −12t.','ε = −L·di/dt = −0,25 × (−12t) = 3t.','3t = 12 → t = 4 detik.']},
+{m:'b4',lv:'Sulit',t:'Sebuah toroida memiliki luas penampang 1 cm<sup>2</sup> dan keliling 100π cm. Jika jumlah lilitannya 1.000 lilitan, nilai induktansi toroida tersebut adalah ....',o:['2 × 10<sup>−2</sup> H','4 × 10<sup>−3</sup> H','2 × 10<sup>−4</sup> H','4 × 10<sup>−5</sup> H','2 × 10<sup>−6</sup> H'],k:3,p:['ℓ = 100π cm = π m; A = 10<sup>−4</sup> m<sup>2</sup>; N = 10<sup>3</sup>.','L = μ<sub>0</sub>N<sup>2</sup>A/ℓ = 4π × 10<sup>−7</sup> × 10<sup>6</sup> × 10<sup>−4</sup> / π.','L = 4 × 10<sup>−5</sup> H.']},
+{m:'b4',lv:'Sedang',t:'Kawat PQ dengan panjang 50 cm digerakkan memotong tegak lurus medan magnet dengan kecepatan v = 100 m/s. Ujung-ujung kawat terhubung dengan hambatan R = 2 Ω. Agar energi per sekon yang dipakai oleh hambatan R sebesar 2 watt, besarnya induksi magnetik yang diperlukan adalah ....',o:['0,01 Wb/m<sup>2</sup>','0,02 Wb/m<sup>2</sup>','0,03 Wb/m<sup>2</sup>','0,04 Wb/m<sup>2</sup>','0,05 Wb/m<sup>2</sup>'],k:3,p:['P = ε<sup>2</sup>/R → ε<sup>2</sup> = 2 × 2 = 4 → ε = 2 V.','ε = BLv → B = 2/(0,5 × 100) = 0,04 Wb/m<sup>2</sup>.']},
+{m:'b4',lv:'Mudah',t:'Sebuah induktor memiliki induktansi 0,05 henry dan dialiri arus listrik 10 A. Besarnya energi listrik yang tersimpan pada induktor tersebut adalah ....',o:['0,25 joule','0,50 joule','2,50 joule','5,00 joule','25,0 joule'],k:2,p:['W = ½Li<sup>2</sup>.','W = ½ × 0,05 × 10<sup>2</sup> = 2,5 J.']},
+{m:'b4',lv:'Sedang',t:'Sebuah induktor terbuat dari kumparan kawat 100 lilitan, panjang kumparan 10 cm, dan luas penampang 2 cm<sup>2</sup>. Induktansi induktor tersebut adalah ....',o:['25,12 μH','2,512 μH','251,2 μH','0,2512 μH','0,0251 μH'],k:0,p:['L = μ<sub>0</sub>N<sup>2</sup>A/ℓ = 4π × 10<sup>−7</sup> × 100<sup>2</sup> × 2 × 10<sup>−4</sup> / 0,1.','L = 8π × 10<sup>−6</sup> H.','Dengan π = 3,14: L = 25,12 × 10<sup>−6</sup> H = 25,12 μH.']},
+{m:'b4',lv:'Sedang',t:'Sebuah trafo step-up mengubah tegangan 25 volt menjadi 250 volt. Jika efisiensi trafo 80% dan kumparan sekundernya dihubungkan dengan lampu 250 volt 50 watt, kuat arus dalam kumparan primernya adalah ....',o:['5,8 A','2,5 A','1,5 A','1,0 A','0,5 A'],k:1,p:['P<sub>s</sub> = 50 W; η = P<sub>s</sub>/P<sub>p</sub> → P<sub>p</sub> = 50/0,8 = 62,5 W.','I<sub>p</sub> = P<sub>p</sub>/V<sub>p</sub> = 62,5/25 = 2,5 A.']},
+{m:'b5',lv:'Mudah',t:'Tegangan dari sumber bolak-balik memenuhi persamaan V = (110 sin 120πt) volt. Tegangan maksimum dan frekuensi yang dihasilkan sumber tersebut adalah ....',o:['110 V dan 60 Hz','60 V dan 110 Hz','120 V dan 55 Hz','55 V dan 110 Hz','110 V dan 120 Hz'],k:0,p:['Bentuk umum V = V<sub>m</sub> sin ωt → V<sub>m</sub> = 110 V.','ω = 120π = 2πf → f = 60 Hz.']},
+{m:'b5',lv:'Sedang',t:'Sebuah sumber menghasilkan tegangan dan arus bolak-balik V = (12 sin 50t) volt dan i = 2 sin(50t + ½π) mA. Arus efektif dan beda sudut fase antara arus dan tegangan adalah ....',o:['½√2 mA dan ¼π rad','½√2 mA dan ½π rad','√2 mA dan ¼π rad','√2 mA dan ½√2 rad','√2 mA dan ½π rad'],k:4,p:['i<sub>m</sub> = 2 mA → i<sub>ef</sub> = i<sub>m</sub>/√2 = √2 mA.','Beda fase = (50t + ½π) − 50t = ½π rad.']},
+{m:'b5',lv:'Mudah',t:'Tegangan listrik di rumah 220 V. Sebuah alat listrik dengan hambatan 20 Ω dipasang pada tegangan tersebut. Nilai efektif dan maksimum arus listrik alat tersebut adalah ....',o:['10 A dan 14,1 A','14,1 A dan 10 A','11 A dan 15,6 A','15,6 A dan 11 A','11 A dan 7,8 A'],k:2,p:['Tegangan PLN 220 V adalah nilai efektif.','I<sub>ef</sub> = 220/20 = 11 A.','I<sub>m</sub> = I<sub>ef</sub>√2 = 11 × 1,414 ≈ 15,6 A.']},
+{m:'b5',lv:'Sedang',t:'Pada sebuah rangkaian arus bolak-balik hanya terdapat induktor. Jika frekuensi sudut sumber tegangannya diduakalikan (tegangan maksimum tetap), arus maksimum yang mengalir pada induktor akan menjadi ....',o:['4 kali','3 kali','2 kali','0,5 kali','tetap'],k:3,p:['X<sub>L</sub> = ωL → ω dua kali, X<sub>L</sub> dua kali.','I<sub>m</sub> = V<sub>m</sub>/X<sub>L</sub> → arus menjadi ½ = 0,5 kali semula.']},
+{m:'b5',lv:'Sedang',t:'Sebuah sumber tegangan V = (6 sin 120t) volt dihubungkan seri dengan resistor R = 80 Ω dan induktor L = 0,5 henry. Besarnya arus listrik maksimum yang melalui rangkaian tersebut adalah ....',o:['6 mA','12 mA','60 mA','80 mA','120 mA'],k:2,p:['X<sub>L</sub> = ωL = 120 × 0,5 = 60 Ω.','Z = √(80<sup>2</sup> + 60<sup>2</sup>) = 100 Ω.','I<sub>m</sub> = V<sub>m</sub>/Z = 6/100 = 0,06 A = 60 mA.']},
+{m:'b5',lv:'Mudah',t:'Sebuah rangkaian RC seri dengan R = 80 Ω dan X<sub>C</sub> = 60 Ω dihubungkan dengan tegangan bolak-balik. Besarnya sudut fase antara arus dan tegangan dalam rangkaian tersebut adalah ....',o:['30°','37°','45°','53°','60°'],k:1,p:['tan φ = X<sub>C</sub>/R = 60/80 = 0,75.','φ = 37°.']},
+{m:'b5',lv:'Sedang',t:'Suatu kumparan dengan induktansi diri 0,5 H dan hambatan murni 60 Ω dihubungkan dengan tegangan bolak-balik 120 volt dan frekuensi sudut 160 rad/s. Energi per sekon (daya) yang dipakai oleh kumparan tersebut adalah ....',o:['160 watt','120 watt','90 watt','86,4 watt','75,6 watt'],k:3,p:['X<sub>L</sub> = 160 × 0,5 = 80 Ω.','Z = √(60<sup>2</sup> + 80<sup>2</sup>) = 100 Ω → I = 120/100 = 1,2 A.','P = I<sup>2</sup>R = 1,44 × 60 = 86,4 W.']},
+{m:'b5',lv:'Sedang',t:'Rangkaian RLC seri seperti gambar memiliki R = 80 Ω, X<sub>L</sub> = 120 Ω, dan X<sub>C</sub> = 60 Ω. Rangkaian dihubungkan dengan sumber arus bolak-balik bertegangan efektif 150 volt. Daya yang dipakai rangkaian tersebut adalah ....',fig:'rlc',cap:'R, L, dan C tersusun seri pada sisi atas; sumber AC V<sub>m</sub> di sisi bawah menutup rangkaian.',o:['90 watt','100 watt','120 watt','180 watt','240 watt'],k:3,p:['Z = √(80<sup>2</sup> + (120 − 60)<sup>2</sup>) = 100 Ω.','I<sub>ef</sub> = 150/100 = 1,5 A.','P = I<sub>ef</sub><sup>2</sup>R = 2,25 × 80 = 180 W.']}
+]}]};
+</script>
+
+<!-- ===================== APLIKASI ===================== -->
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),sheet=$('#sheet');
+const L='ABCDE';
+const KEY='asasFisika.riwayat.v1';
+let st={kelas:null,sem:null,pk:null,run:null};
+let storeOK=true,storeMsg='';
+
+/* --- penyimpanan riwayat --- */
+const loadHist=()=>{try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):[]}catch(e){storeOK=false;storeMsg='Riwayat nilai tidak dapat dibaca di perangkat ini (penyimpanan diblokir atau mode privat).';return[]}};
+const saveHist=h=>{try{localStorage.setItem(KEY,JSON.stringify(h.slice(-50)));return true}catch(e){storeOK=false;storeMsg='Nilai tidak tersimpan: penyimpanan perangkat penuh atau diblokir. Catat nilaimu secara manual.';return false}};
+
+/* --- tema --- */
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const syncTheme=()=>{$('#themeBtn').textContent=isDark()?'Mode terang':'Mode gelap'};
+try{const t=localStorage.getItem('asasFisika.tema');if(t)root.dataset.theme=t}catch(e){}
+$('#themeBtn').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('asasFisika.tema',root.dataset.theme)}catch(e){}syncTheme()};
+syncTheme();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);new MutationObserver(syncTheme).observe(root,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+const mName=(pk,id)=>pk.materi.find(m=>m.id===id).nama;
+const fmt=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60),d=s%60;return String(m).padStart(2,'0')+':'+String(d).padStart(2,'0')};
+const top=()=>window.scrollTo({top:0});
+const foot=`<footer><div class="wrap">© ${new Date().getFullYear()} Kak Nur Khalimah. Hak cipta dilindungi.<br>Sumber soal: ${BANK.paket[0].sumber}.</div></footer>`;
+
+/* --- 1. beranda: pilih kelas & semester --- */
+function home(){
+ const kelas=[...new Set(BANK.paket.map(p=>p.kelas))];
+ if(!st.kelas)st.kelas=kelas[0];
+ const sems=BANK.paket.filter(p=>p.kelas===st.kelas);
+ if(!sems.some(p=>p.semester===st.sem))st.sem=sems[0].semester;
+ const pk=sems.find(p=>p.semester===st.sem);
+ const hist=loadHist().filter(h=>h.kode===pk.kode).reverse();
+ app.innerHTML=`<div class="wrap">
+ <h1>Latihan ASAS Fisika</h1><p class="mut">Pilih kelas dan semester, lalu mulai latihan. Tidak perlu login.</p>
+ <div class="lbl">Kelas</div><div class="seg" id="kls">${kelas.map(k=>`<button type="button" aria-pressed="${k===st.kelas}" data-k="${k}">Kelas ${k}</button>`).join('')}</div>
+ <div class="lbl">Semester</div><div class="seg" id="sem">${sems.map(p=>`<button type="button" aria-pressed="${p.semester===st.sem}" data-s="${p.semester}">${p.semester}</button>`).join('')}</div>
+ <div style="margin-top:22px"><button class="btn wide" id="go" type="button">Lihat paket soal</button></div>
+ <h2>Riwayat nilai</h2>
+ ${storeOK?'':`<div class="note">${storeMsg}</div>`}
+ ${hist.length?`<ul class="hist">${hist.slice(0,10).map(h=>`<li><span>${new Date(h.t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}<br><span class="mut">${h.b} benar · ${h.s} salah · ${h.k} kosong</span></span><b>${h.n}</b></li>`).join('')}</ul>`:'<p class="mut">Belum ada riwayat. Nilai tersimpan otomatis di perangkat ini setelah kamu selesai mengerjakan.</p>'}
+ </div>${foot}`;
+ $('#kls').onclick=e=>{const b=e.target.closest('button');if(b){st.kelas=b.dataset.k;st.sem=null;home()}};
+ $('#sem').onclick=e=>{const b=e.target.closest('button');if(b){st.sem=b.dataset.s;home()}};
+ $('#go').onclick=()=>{st.pk=pk;summary()};
+ top();
+}
+
+/* --- 2. ringkasan paket --- */
+function summary(){
+ const pk=st.pk,n=pk.soal.length;
+ const lvc=l=>pk.soal.filter(q=>q.lv===l).length;
+ app.innerHTML=`<div class="wrap">
+ <h1>${pk.judul}</h1><p class="mut">Kelas ${pk.kelas} · ${pk.semester}</p>
+ <div class="stats"><div class="stat"><b>${n}</b><span>soal pilihan ganda</span></div><div class="stat"><b>${pk.durasi}</b><span>menit</span></div><div class="stat"><b>${pk.materi.length}</b><span>materi</span></div></div>
+ <h2>Kisi-kisi materi</h2>
+ <div class="card" style="padding:6px 14px"><table><thead><tr><th>Materi</th><th class="n">Soal</th></tr></thead><tbody>${pk.materi.map(m=>`<tr><td>${m.nama}</td><td class="n">${pk.soal.filter(q=>q.m===m.id).length}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mut" style="font-size:14px">Tingkat kesulitan: ${lvc('Mudah')} mudah, ${lvc('Sedang')} sedang, ${lvc('Sulit')} sulit.</p>
+ <div class="note">Waktu berjalan sejak kamu menekan Mulai. Jika waktu habis, jawaban dikumpulkan otomatis. Soal boleh dilewati dan dijawab nanti.</div>
+ <div class="acts" style="grid-template-columns:1fr"><button class="btn wide" id="start" type="button">Mulai mengerjakan</button><button class="btn ghost wide" id="back" type="button">Kembali</button></div>
+ </div>${foot}`;
+ $('#start').onclick=()=>start(false);
+ $('#back').onclick=home;
+ top();
+}
+
+/* --- 3. mengerjakan --- */
+let tick=null;
+function start(acak){
+ const pk=st.pk,n=pk.soal.length;
+ st.run={order:acak?shuffle(range(n)):range(n),perm:pk.soal.map(q=>acak?shuffle(range(q.o.length)):range(q.o.length)),ans:{},cur:0,end:Date.now()+pk.durasi*60000,acak,done:false};
+ clearInterval(tick);tick=setInterval(timerTick,1000);
+ exam();
+}
+function timerTick(){
+ const r=st.run;if(!r||r.done){clearInterval(tick);return}
+ const left=(r.end-Date.now())/1000,el=$('#tm');
+ if(el){el.textContent=fmt(left);el.classList.toggle('low',left<300)}
+ if(left<=0){clearInterval(tick);finish(true)}
+}
+function exam(){
+ const pk=st.pk,r=st.run,n=pk.soal.length,qi=r.order[r.cur],q=pk.soal[qi];
+ const answered=Object.keys(r.ans).length;
+ app.innerHTML=`<div class="bar"><div class="wrap"><div><div class="mut" style="font-size:13px">Sisa waktu</div><div class="timer" id="tm">${fmt((r.end-Date.now())/1000)}</div></div><button class="btn ghost" id="list" type="button" style="min-height:44px">Daftar soal · ${answered}/${n}</button></div><div class="prog"><i style="width:${answered/n*100}%"></i></div></div>
+ <div class="wrap">
+ <div class="qhead"><span class="qno">Soal ${r.cur+1}</span><span class="chip">${mName(pk,q.m)}</span><span class="chip lv">${q.lv}</span></div>
+ <div class="qtext"><p>${q.t}</p></div>
+ ${figHTML(q)}
+ <div class="opts" role="radiogroup" aria-label="Pilihan jawaban">${r.perm[qi].map((oi,j)=>`<button type="button" class="opt" role="radio" aria-checked="${r.ans[qi]===oi}" data-o="${oi}"><span class="k">${L[j]}</span><span>${q.o[oi]}</span></button>`).join('')}</div>
+ ${r.ans[qi]!==undefined?'<button type="button" class="btn ghost" id="clr" style="min-height:40px;font-size:14px">Hapus jawaban</button>':''}
+ <div style="height:24px"></div></div>
+ <div class="nav"><div class="wrap"><button class="btn ghost" id="prev" type="button" ${r.cur===0?'disabled':''}>Sebelumnya</button><span></span>${r.cur===n-1?'<button class="btn" id="fin" type="button">Selesai</button>':'<button class="btn" id="next" type="button">Berikutnya</button>'}</div></div>`;
+ app.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;r.ans[qi]=+b.dataset.o;exam()};
+ const c=$('#clr');if(c)c.onclick=()=>{delete r.ans[qi];exam()};
+ $('#prev').onclick=()=>{if(r.cur>0){r.cur--;exam();top()}};
+ const nx=$('#next');if(nx)nx.onclick=()=>{r.cur++;exam();top()};
+ const fn=$('#fin');if(fn)fn.onclick=confirmFinish;
+ $('#list').onclick=gridSheet;
+}
+function figHTML(q){
+ if(q.fig)return`<figure class="fig" style="margin:12px 0">${FIG[q.fig]}${q.cap?`<figcaption>${q.cap}</figcaption>`:''}</figure>`;
+ if(q.cap)return`<p class="mut" style="font-size:14px">${q.cap}</p>`;
+ return'';
+}
+function closeSheet(){sheet.innerHTML=''}
+function gridSheet(){
+ const r=st.run,n=r.order.length,kos=n-Object.keys(r.ans).length;
+ sheet.innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-label="Daftar soal"><h2 style="margin-top:0">Daftar soal</h2>
+ <div class="legend"><span><i class="d"></i>Sudah dijawab</span><span><i></i>Belum dijawab (${kos})</span></div>
+ <div class="grid">${r.order.map((qi,i)=>`<button type="button" data-i="${i}" class="${r.ans[qi]!==undefined?'done':''} ${i===r.cur?'cur':''}" aria-label="Soal ${i+1}${r.ans[qi]!==undefined?', sudah dijawab':', belum dijawab'}">${i+1}</button>`).join('')}</div>
+ <div class="row"><button class="btn ghost" id="cls" type="button">Tutup</button><button class="btn" id="fin2" type="button">Selesai</button></div></div></div>`;
+ $('#sh').onclick=e=>{if(e.target.id==='sh')closeSheet()};
+ sheet.querySelector('.grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;r.cur=+b.dataset.i;closeSheet();exam();top()};
+ $('#cls').onclick=closeSheet;
+ $('#fin2').onclick=confirmFinish;
+}
+function confirmFinish(){
+ const r=st.run,kos=r.order.length-Object.keys(r.ans).length;
+ sheet.innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-label="Kumpulkan jawaban"><h2 style="margin-top:0">Kumpulkan jawaban?</h2>
+ <p>${kos?`Masih ada <b>${kos} soal belum dijawab</b>. Soal kosong dihitung 0.`:'Semua soal sudah dijawab.'}</p>
+ <div class="row"><button class="btn ghost" id="cls" type="button">Periksa lagi</button><button class="btn" id="ok" type="button">Ya, selesai</button></div></div></div>`;
+ $('#sh').onclick=e=>{if(e.target.id==='sh')closeSheet()};
+ $('#cls').onclick=kos?gridSheet:closeSheet;
+ $('#ok').onclick=()=>{closeSheet();finish(false)};
+}
+
+/* --- 4. hasil --- */
+function grade(){
+ const pk=st.pk,r=st.run;let b=0,s=0,k=0;const per={};
+ pk.materi.forEach(m=>per[m.id]={b:0,n:0});
+ pk.soal.forEach((q,i)=>{per[q.m].n++;const a=r.ans[i];if(a===undefined)k++;else if(a===q.k){b++;per[q.m].b++}else s++});
+ return{b,s,k,per,n:Math.round(b/pk.soal.length*100)};
+}
+function finish(auto){
+ const r=st.run;if(r.done)return;r.done=true;clearInterval(tick);
+ r.g=grade();r.auto=auto;
+ const h=loadHist();h.push({kode:st.pk.kode,t:Date.now(),n:r.g.n,b:r.g.b,s:r.g.s,k:r.g.k});
+ r.saved=saveHist(h);
+ result();
+}
+function result(){
+ const pk=st.pk,r=st.run,g=r.g,C=2*Math.PI*52;
+ app.innerHTML=`<div class="wrap">
+ <h1>Hasil latihan</h1>${r.auto?'<div class="note">Waktu habis, jawaban dikumpulkan otomatis.</div>':''}
+ <div class="score"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*g.n/100} ${C}" transform="rotate(-90 60 60)"/></svg><div><div class="big">${g.n}</div><div class="mut">nilai dari 100</div></div></div>
+ <div class="stats"><div class="stat"><b style="color:var(--ok)">${g.b}</b><span>benar</span></div><div class="stat"><b style="color:var(--bad)">${g.s}</b><span>salah</span></div><div class="stat"><b>${g.k}</b><span>kosong</span></div></div>
+ ${r.saved?'':`<div class="note">${storeMsg}</div>`}
+ <h2>Nilai per materi</h2>
+ ${pk.materi.map(m=>{const p=g.per[m.id],v=Math.round(p.b/p.n*100);return`<div class="mrow"><span>${m.nama}</span><b style="white-space:nowrap">${v} <span class="mut" style="font-weight:400">(${p.b}/${p.n})</span></b><div class="meter"><i style="width:${v}%"></i></div></div>`}).join('')}
+ <div class="acts"><button class="btn" id="rv" type="button">Tinjau jawaban</button><button class="btn ghost" id="again" type="button">Ulangi (diacak)</button><button class="btn ghost" id="hm" type="button">Beranda</button></div>
+ </div>${foot}`;
+ $('#rv').onclick=()=>review('semua');
+ $('#again').onclick=()=>start(true);
+ $('#hm').onclick=home;
+ top();
+}
+
+/* --- 5. tinjau --- */
+function review(f){
+ const pk=st.pk,r=st.run;
+ const stOf=qi=>{const a=r.ans[qi];return a===undefined?'kos':a===pk.soal[qi].k?'ok':'bad'};
+ const list=r.order.map((qi,i)=>({qi,i,s:stOf(qi)})).filter(x=>f==='semua'||x.s===f);
+ const cnt=s=>r.order.filter(qi=>stOf(qi)===s).length;
+ const lab={ok:'Benar',bad:'Salah',kos:'Kosong'};
+ app.innerHTML=`<div class="bar"><div class="wrap"><button class="btn ghost" id="bk" type="button" style="min-height:44px">← Hasil</button><b>Nilai ${r.g.n}</b></div></div><div class="wrap">
+ <h1>Tinjau jawaban</h1>
+ <div class="seg" id="flt">${[['semua','Semua',r.order.length],['bad','Salah',cnt('bad')],['kos','Kosong',cnt('kos')]].map(([k,t,c])=>`<button type="button" aria-pressed="${f===k}" data-f="${k}">${t} (${c})</button>`).join('')}</div>
+ ${list.length?list.map(({qi,i,s})=>{const q=pk.soal[qi];return`<article class="rv"><div class="qhead" style="margin-top:0"><span class="qno">Soal ${i+1}</span><span class="tag ${s}">${lab[s]}</span><span class="chip">${mName(pk,q.m)}</span><span class="chip lv">${q.lv}</span></div>
+ <div class="qtext"><p>${q.t}</p></div>${figHTML(q)}
+ <div class="opts">${r.perm[qi].map((oi,j)=>{const c=oi===q.k?'ok':(oi===r.ans[qi]?'bad':'');return`<div class="opt ${c}"><span class="k">${L[j]}</span><span>${q.o[oi]}${oi===q.k?' <b>— kunci</b>':''}${oi===r.ans[qi]&&oi!==q.k?' <b>— jawabanmu</b>':''}</span></div>`}).join('')}</div>
+ <p style="font-size:14px">Jawabanmu: <b>${r.ans[qi]===undefined?'tidak dijawab':L[r.perm[qi].indexOf(r.ans[qi])]}</b> · Kunci: <b>${L[r.perm[qi].indexOf(q.k)]}</b></p>
+ <div class="bahas"><b>Pembahasan</b><ol>${q.p.map(x=>`<li>${x}</li>`).join('')}</ol></div></article>`}).join(''):`<p class="mut" style="margin-top:18px">${f==='bad'?'Tidak ada jawaban salah. Hebat!':'Tidak ada soal yang kosong.'}</p>`}
+ <div class="acts"><button class="btn" id="again" type="button">Ulangi (diacak)</button><button class="btn ghost" id="hm" type="button">Beranda</button></div>
+ </div>${foot}`;
+ $('#flt').onclick=e=>{const b=e.target.closest('button');if(b)review(b.dataset.f)};
+ $('#bk').onclick=result;
+ $('#again').onclick=()=>start(true);
+ $('#hm').onclick=home;
+ top();
+}
+
+loadHist();
+home();
+}
+</script>
+</body>
+</html>
